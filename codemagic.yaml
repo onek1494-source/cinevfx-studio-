@@ -1,0 +1,27 @@
+workflows:
+  android-workflow:
+    name: Android Workflow
+    max_build_duration: 60
+    environment:
+      node: 22
+      java: 21
+    scripts:
+      - name: Unzip project
+        script: |
+          mkdir -p extracted
+          unzip -o "cinevfx-studio (28).zip" -d extracted
+      - name: Build web and add Android
+        script: |
+          cd extracted
+          npm install --legacy-peer-deps
+          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
+          npm run build
+          npx cap add android || true
+          npx cap sync android
+      - name: Build APK
+        script: |
+          cd extracted/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+    artifacts:
+      - "**/*.apk"
