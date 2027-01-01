@@ -14,7 +14,7 @@ workflows:
         script: |
           cd extracted
           npm install --legacy-peer-deps
-          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
+          npm install @capacitor/core @capacitor/cli @capacitor/android onnxruntime-web --legacy-peer-deps
           npm run build
           npx cap add android || true
           npx cap sync android
