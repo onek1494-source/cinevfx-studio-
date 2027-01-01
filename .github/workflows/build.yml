@@ -18,14 +18,26 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+      - name: Unzip project
+        run: |
+          mkdir -p extracted
+          unzip -o "cinevfx-studio (28).zip" -d extracted
+          find extracted -maxdepth 3 -type f | head -n 100
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug
+        run: |
+          GRADLEW=$(find extracted -name gradlew | head -n 1)
+          echo "Found: $GRADLEW"
+          if [ -z "$GRADLEW" ]; then
+            echo "No gradlew inside zip"
+            exit 1
+          fi
+          cd "$(dirname "$GRADLEW")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/*.apk"
