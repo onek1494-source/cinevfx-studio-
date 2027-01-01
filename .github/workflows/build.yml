@@ -18,21 +18,28 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
       - name: Unzip project
         run: |
           mkdir -p extracted
           unzip -o "cinevfx-studio (28).zip" -d extracted
-          find extracted -maxdepth 3 -type f | head -n 100
+
+      - name: Build web and add Android
+        working-directory: extracted
+        run: |
+          npm install
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm run build
+          npx cap add android || true
+          npx cap sync android
 
       - name: Build debug APK
+        working-directory: extracted/android
         run: |
-          GRADLEW=$(find extracted -name gradlew | head -n 1)
-          echo "Found: $GRADLEW"
-          if [ -z "$GRADLEW" ]; then
-            echo "No gradlew inside zip"
-            exit 1
-          fi
-          cd "$(dirname "$GRADLEW")"
           chmod +x gradlew
           ./gradlew assembleDebug
 
