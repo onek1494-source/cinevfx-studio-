@@ -6,19 +6,20 @@ workflows:
       node: 24
       java: 21
     scripts:
-      - name: Install dependencies
+      - name: Build APK
         script: |
+          unzip -o "cinevfx-studio (28).zip" -d app_src
+          cd app_src
+          if [ ! -f package.json ]; then cd "$(find . -maxdepth 3 -name package.json | head -n 1 | xargs dirname)"; fi
+          pwd
+          ls
           npm install --legacy-peer-deps
-      - name: Build web and add Android
-        script: |
           npm install @capacitor/core @capacitor/cli @capacitor/android onnxruntime-web --legacy-peer-deps
           npm run build
           npx cap init CineVFX com.cinevfx.app --web-dir=dist
           npx cap add android
           npx cap sync android
-      - name: Build APK
-        script: |
           cd android
           ./gradlew assembleDebug
     artifacts:
-      - android/app/build/outputs/**/*.apk
+      - "**/*.apk"
